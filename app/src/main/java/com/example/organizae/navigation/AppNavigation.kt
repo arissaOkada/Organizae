@@ -1,27 +1,21 @@
 package com.example.organizae.navigation
 
 import androidx.compose.runtime.Composable
-// Importa o remember, que "guarda" um valor entre uma recomposição e outra
 import androidx.compose.runtime.remember
-// Importa o DialogProperties, que configura como a janela flutuante se comporta
 import androidx.compose.ui.window.DialogProperties
-// Importa o NavKey, o "tipo" de todas as nossas chaves
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
-// Importa o entryProvider, o "catálogo" que liga cada chave à sua tela
 import androidx.navigation3.runtime.entryProvider
-// Importa o rememberNavBackStack, que cria a pilha de navegação e a salva ao girar a tela
 import androidx.navigation3.runtime.rememberNavBackStack
-// Importa o DialogSceneStrategy, que faz um destino aparecer como janela flutuante
 import androidx.navigation3.scene.DialogSceneStrategy
-// Importa o NavDisplay, que mostra na tela o destino do topo da pilha
 import androidx.navigation3.ui.NavDisplay
-// Importa as telas e janelas que o catálogo vai desenhar
 import com.example.organizae.ui.components.JanelaCalendario
 import com.example.organizae.ui.components.JanelaCriarLista
 import com.example.organizae.ui.components.JanelaExcluirLista
 import com.example.organizae.ui.screens.EntradaScreen
 import com.example.organizae.ui.screens.PrincipalScreen
 import com.example.organizae.ui.screens.TarefasScreen
+import com.example.organizae.viewmodel.TarefasViewModel
 
 // AppNavigation é o "mapa" do app: reúne os 6 destinos e decide o que cada callback faz na pilha
 // É o unico lugar que mexe na pilha (backStack). As telas e janelas só avisam com callbacks
@@ -37,7 +31,10 @@ fun AppNavigation() {
     // "<NavKey>" diz que ela trabalha com as chaves
     val dialogStrategy = remember { DialogSceneStrategy<NavKey>() }
 
-    // (Etapa 2: aqui em cima vai entrar "val viewModel: TarefasViewModel = viewModel()")
+    // Pega o ViewModel UMA vez, aqui fora do NavDisplay, pra ser o MESMO em todos os destinos
+    // viewModel() cria na primeira vez e, nas próximas (ex.: girar a tela), devolve o mesmo
+    // ": TarefasViewModel" diz qual ViewModel queremos
+    val viewModel: TarefasViewModel = viewModel()
 
     // NavDisplay olha o topo da pilha e mostra o destino certo
     NavDisplay(
@@ -101,7 +98,8 @@ fun AppNavigation() {
                 JanelaCriarLista(
                     // "nome ->" recebe o nome digitado
                     onConfirmar = { nome ->
-                        // (Etapa 3: aqui vai chamar viewModel.criarLista(nome))
+                        // Manda o ViewModel salvar a lista nova no banco
+                        viewModel.criarLista(nome)
                         // Fecha a janela, voltando pra Tela 2
                         backStack.removeLastOrNull()
                     },
@@ -138,7 +136,8 @@ fun AppNavigation() {
                 // Desenha o conteúdo da janela
                 JanelaExcluirLista(
                     onConfirmar = {
-                        // (Etapa 3: aqui vai chamar viewModel.excluirLista(chave.listaId))
+                        // Manda o ViewModel apagar a lista; o id vem de dentro da chave ExcluirLista
+                        viewModel.excluirLista(chave.listaId)
                         // Fecha a janela, voltando pra Tela 2
                         backStack.removeLastOrNull()
                     },

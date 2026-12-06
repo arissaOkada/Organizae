@@ -53,6 +53,7 @@ dependencies {
     implementation(libs.kotlinx.serialization.core)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.compose.material.icons.core)      // ícones básicos (Add, Delete, Home...)
     implementation(libs.androidx.compose.material.icons.extended)  // conjunto completo (opcional)
