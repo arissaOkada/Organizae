@@ -13,47 +13,29 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-
-// O VIEWMODEL fica no meio: as telas pedem coisas pra ele, e ele conversa com o repository.
-// É um só pra todos os destinos. A Pessoa A cria com as listas; a B acrescenta tarefas na Etapa 3.
-
-
-// "(application: Application)" = recebe o app ao ser criado (o Android passa sozinho)
-// ": AndroidViewModel(application)" = herda do AndroidViewModel, repassando o application
 class TarefasViewModel(application: Application) : AndroidViewModel(application) {
 
-    // O repository, por onde o ViewModel pega e salva os dados
-    // Só é DECLARADO aqui (sem valor); quem dá o valor é o init logo abaixo
-    // private = a tela NÃO enxerga o repository; ela só usa as funções do ViewModel
     private val repository: TarefasRepository
 
-    // init = bloco que roda UMA vez, quando o ViewModel nasce
+    // init roda uma vez, quando o ViewModel nasce
     init {
         // Cria o banco
-        // Como o app só tem este ViewModel e ele sobrevive ao girar a tela, só existe um banco aberto
         val banco = Room.databaseBuilder(
-            // application = o contexto do APP (não de uma tela), que vive enquanto o app vive
             application,
-            // Qual classe é o banco
             AppDatabase::class.java,
-            // Nome do arquivo do banco salvo no celular
             "organizae_database"
-        ).build() // build() cria o banco de fato
+        ).build()
 
-        // Cria o repository entregando o DAO de listas pelo construtor
         // (Etapa 3, Pessoa B: passa também o banco.tarefaDao())
         repository = TarefasRepository(banco.listaDao())
     }
-
-    // ⚠️ As LEITURAS ficam DEPOIS do init: o Kotlin monta a classe de cima pra baixo,
-    // e o listas precisa que o repository já exista
 
 
 
     // LEITURAS
 
     // Todas as listas, pra Tela 2 mostrar
-    // StateFlow<List<ListaTarefas>> = fluxo que sempre tem a lista atual guardada
+    // StateFlow<List<ListaTarefas>> -> fluxo que sempre tem a lista atual guardada
     val listas: StateFlow<List<ListaTarefas>> = repository.listarTodas()
         // stateIn transforma o Flow do banco em StateFlow
         .stateIn(
