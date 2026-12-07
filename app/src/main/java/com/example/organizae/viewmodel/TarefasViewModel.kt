@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.room.Room
 import com.example.organizae.data.AppDatabase
 import com.example.organizae.data.ListaTarefas
+import com.example.organizae.data.Tarefa
 import com.example.organizae.data.TarefasRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
@@ -27,7 +28,9 @@ class TarefasViewModel(application: Application) : AndroidViewModel(application)
         ).build()
 
         // (Etapa 3, Pessoa B: passa também o banco.tarefaDao())
-        repository = TarefasRepository(banco.listaDao())
+        repository = TarefasRepository(
+            banco.listaDao(),
+            banco.tarefaDao())
     }
 
 
@@ -80,4 +83,42 @@ class TarefasViewModel(application: Application) : AndroidViewModel(application)
     }
 
     // (Etapa 3, Pessoa B: aqui embaixo entram tarefasDaLista, dataNovaTarefa e as funções de tarefas)
+
+    // Busca as tarefas de uma lista específica
+    // StateFlow mantém as tarefas atualizadas para a interface
+        fun tarefasDaLista(listaId: Int): StateFlow<List<Tarefa>> =
+            repository.listarTarefasPorLista(listaId)
+                .stateIn(
+                    scope = viewModelScope,
+                    started = SharingStarted.WhileSubscribed(5000),
+                    initialValue = emptyList()
+                )
+
+    // Insere uma nova tarefa
+    fun criarTarefa(tarefa: Tarefa) {
+        viewModelScope.launch {
+            repository.inserirTarefa(tarefa)
+        }
+    }
+
+    // Atualiza uma tarefa, incluindo o status de conclusão
+    fun atualizarTarefa(tarefa: Tarefa) {
+        viewModelScope.launch {
+            repository.atualizarTarefa(tarefa)
+        }
+    }
+
+    // Altera somente a data de uma tarefa pelo ID
+    fun dataNovaTarefa(tarefaId: Int, novaData: Long?) {
+        viewModelScope.launch {
+            repository.atualizarData(tarefaId, novaData)
+        }
+    }
+
+    // Exclui uma tarefa pelo ID
+    fun excluirTarefa(tarefaId: Int) {
+        viewModelScope.launch {
+            repository.excluirTarefa(tarefaId)
+        }
+    }
 }
