@@ -9,6 +9,7 @@ import com.example.organizae.data.ListaTarefas
 import com.example.organizae.data.Tarefa
 import com.example.organizae.data.TarefasRepository
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
@@ -17,6 +18,16 @@ import kotlinx.coroutines.launch
 class TarefasViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repository: TarefasRepository
+
+    // Guarda a data escolhida para uma nova tarefa
+    private val _dataNovaTarefa = MutableStateFlow<Long?>(null)
+
+    val dataNovaTarefa: StateFlow<Long?> = _dataNovaTarefa
+
+    // Define a data escolhida no calendário
+    fun definirDataNovaTarefa(data: Long?) {
+        _dataNovaTarefa.value = data
+    }
 
     // init roda uma vez, quando o ViewModel nasce
     init {
@@ -95,23 +106,37 @@ class TarefasViewModel(application: Application) : AndroidViewModel(application)
                 )
 
     // Insere uma nova tarefa
-    fun criarTarefa(tarefa: Tarefa) {
+    fun adicionarTarefa(listaId: Int, nome: String) {
+        val nomeLimpo = nome.trim()
+
+        if (nomeLimpo.isEmpty()) return
+
         viewModelScope.launch {
+            val tarefa = Tarefa(
+                listaId = listaId,
+                nome = nomeLimpo,
+                data = dataNovaTarefa.value
+            )
+
             repository.inserirTarefa(tarefa)
+
+            _dataNovaTarefa.value = null
         }
     }
 
     // Atualiza uma tarefa, incluindo o status de conclusão
-    fun atualizarTarefa(tarefa: Tarefa) {
+    fun alternarConcluida(tarefa: Tarefa) {
         viewModelScope.launch {
-            repository.atualizarTarefa(tarefa)
+            repository.atualizarTarefa(
+                tarefa.copy(concluida = !tarefa.concluida)
+            )
         }
     }
 
     // Altera somente a data de uma tarefa pelo ID
-    fun dataNovaTarefa(tarefaId: Int, novaData: Long?) {
+    fun alterarData(tarefaId: Int, data: Long?) {
         viewModelScope.launch {
-            repository.atualizarData(tarefaId, novaData)
+            repository.atualizarData(tarefaId, data)
         }
     }
 

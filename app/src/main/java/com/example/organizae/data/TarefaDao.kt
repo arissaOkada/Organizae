@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.Flow
 interface TarefaDao {
 
     // Lista as tarefas de uma lista específica, observando alterações automaticamente
-    @Query("SELECT * FROM tarefas WHERE listaId = :listaId")
+    @Query("SELECT * FROM tarefas WHERE listaId = :listaId ORDER BY id")
     fun listarTarefasPorLista(listaId: Int): Flow<List<Tarefa>>
 
     // Insere uma nova tarefa no banco de dados
