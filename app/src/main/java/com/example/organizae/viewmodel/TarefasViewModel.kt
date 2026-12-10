@@ -6,8 +6,10 @@ import androidx.lifecycle.viewModelScope
 import androidx.room.Room
 import com.example.organizae.data.AppDatabase
 import com.example.organizae.data.ListaTarefas
+import com.example.organizae.data.Tarefa
 import com.example.organizae.data.TarefasRepository
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
@@ -16,6 +18,16 @@ import kotlinx.coroutines.launch
 class TarefasViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repository: TarefasRepository
+
+    // Guarda a data escolhida para uma nova tarefa
+    private val _dataNovaTarefa = MutableStateFlow<Long?>(null)
+
+    val dataNovaTarefa: StateFlow<Long?> = _dataNovaTarefa
+
+    // Define a data escolhida no calendário
+    fun definirDataNovaTarefa(data: Long?) {
+        _dataNovaTarefa.value = data
+    }
 
     // init roda uma vez, quando o ViewModel nasce
     init {
@@ -27,7 +39,9 @@ class TarefasViewModel(application: Application) : AndroidViewModel(application)
         ).build()
 
         // (Etapa 3, Pessoa B: passa também o banco.tarefaDao())
-        repository = TarefasRepository(banco.listaDao())
+        repository = TarefasRepository(
+            banco.listaDao(),
+            banco.tarefaDao())
     }
 
 
@@ -80,4 +94,56 @@ class TarefasViewModel(application: Application) : AndroidViewModel(application)
     }
 
     // (Etapa 3, Pessoa B: aqui embaixo entram tarefasDaLista, dataNovaTarefa e as funções de tarefas)
+
+    // Busca as tarefas de uma lista específica
+    // StateFlow mantém as tarefas atualizadas para a interface
+        fun tarefasDaLista(listaId: Int): StateFlow<List<Tarefa>> =
+            repository.listarTarefasPorLista(listaId)
+                .stateIn(
+                    scope = viewModelScope,
+                    started = SharingStarted.WhileSubscribed(5000),
+                    initialValue = emptyList()
+                )
+
+    // Insere uma nova tarefa
+    fun adicionarTarefa(listaId: Int, nome: String) {
+        val nomeLimpo = nome.trim()
+
+        if (nomeLimpo.isEmpty()) return
+
+        viewModelScope.launch {
+            val tarefa = Tarefa(
+                listaId = listaId,
+                nome = nomeLimpo,
+                data = dataNovaTarefa.value
+            )
+
+            repository.inserirTarefa(tarefa)
+
+            _dataNovaTarefa.value = null
+        }
+    }
+
+    // Atualiza uma tarefa, incluindo o status de conclusão
+    fun alternarConcluida(tarefa: Tarefa) {
+        viewModelScope.launch {
+            repository.atualizarTarefa(
+                tarefa.copy(concluida = !tarefa.concluida)
+            )
+        }
+    }
+
+    // Altera somente a data de uma tarefa pelo ID
+    fun alterarData(tarefaId: Int, data: Long?) {
+        viewModelScope.launch {
+            repository.atualizarData(tarefaId, data)
+        }
+    }
+
+    // Exclui uma tarefa pelo ID
+    fun excluirTarefa(tarefaId: Int) {
+        viewModelScope.launch {
+            repository.excluirTarefa(tarefaId)
+        }
+    }
 }

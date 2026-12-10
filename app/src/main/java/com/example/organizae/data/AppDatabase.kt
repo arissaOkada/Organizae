@@ -9,7 +9,8 @@ import androidx.room.RoomDatabase
 
 // entities = [...] é a lista de tabelas; "::class" se refere à classe em si, não a um objeto
 // version = 1 é a versão da estrutura do banco
-@Database(entities = [ListaTarefas::class], version = 1)
+@Database(entities = [ListaTarefas::class, Tarefa::class], version = 1)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun listaDao(): ListaDao
+    abstract fun tarefaDao(): TarefaDao
 }
