@@ -65,6 +65,8 @@ fun AppNavigation() {
             entry<Principal> {
                 // Chama a tela e liga cada callback a uma ação na pilha
                 PrincipalScreen(
+                    // Entrega o ViewModel compartilhado, pra tela ler as listas dele
+                    viewModel = viewModel,
                     // Abrir lista: coloca a chave Tarefas com o id daquela lista
                     // "id ->" dá um nome ao número que a tela mandou
                     onAbrirLista = { id -> backStack.add(Tarefas(id)) },
