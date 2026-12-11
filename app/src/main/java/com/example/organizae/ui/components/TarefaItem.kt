@@ -57,9 +57,7 @@ fun TarefaItem(
             Checkbox(
                 checked = tarefa.concluida,
                 onCheckedChange = {
-                    onAlternar(
-                        tarefa.copy(concluida = !tarefa.concluida)
-                    )
+                    onAlternar(tarefa)
                 }
             )
 
