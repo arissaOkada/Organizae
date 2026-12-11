@@ -2,10 +2,14 @@ package com.example.organizae.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val Purple80 = Color(0xFFD0BCFF)
-val PurpleGrey80 = Color(0xFFCCC2DC)
-val Pink80 = Color(0xFFEFB8C8)
+// Cores principais do Organizaê
+val AzulPrincipal = Color(0xFF6994C6)
+val AzulClaro = Color(0xFFDCEAF7)
+val AzulEscuro = Color(0xFF456B99)
 
-val Purple40 = Color(0xFF6650a4)
-val PurpleGrey40 = Color(0xFF625b71)
-val Pink40 = Color(0xFF7D5260)
+val FundoClaro = Color(0xFFFFFBFE)
+val Branco = Color(0xFFFFFFFF)
+val TextoPrincipal = Color(0xFF333333)
+val TextoSecundario = Color(0xFF757575)
+val CinzaClaro = Color(0xFFF2F2F2)
+val VermelhoExcluir = Color(0xFFD9534F)

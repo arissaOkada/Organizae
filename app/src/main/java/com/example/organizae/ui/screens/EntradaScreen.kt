@@ -1,9 +1,7 @@
 package com.example.organizae.ui.screens
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -14,32 +12,27 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.organizae.R
-
-// VERSAO PROVISORIA (Etapa 1). A Pessoa B troca o visual na Etapa 2.
-// O importante agora é o parâmetro onContinuar, que não muda depois.
-
-// onContinuar é um callback: a tela só "avisa" que o botão foi tocado, quem decide o que fazer é o AppNavigation
+import com.example.organizae.ui.theme.OrganizaeTheme
 
 @Composable
-fun EntradaScreen(onContinuar: () -> Unit) {
-
-    // Box permite colocar elementos um sobre o outro
+fun EntradaScreen(
+    onContinuar: () -> Unit
+) {
     Box(
         modifier = Modifier.fillMaxSize()
     ) {
-
         Image(
             painter = painterResource(
-                // adicionei uma imagem em app > main > res > drawable > fundo_app_tela1
                 id = R.drawable.fundo_app_tela1
             ),
             contentDescription = null,
@@ -55,7 +48,7 @@ fun EntradaScreen(onContinuar: () -> Unit) {
             color = Color.White,
             fontSize = 55.sp,
             fontFamily = FontFamily.Serif,
-            fontStyle = FontStyle.Italic,
+            fontStyle = FontStyle.Italic
         )
 
         Button(
@@ -70,9 +63,21 @@ fun EntradaScreen(onContinuar: () -> Unit) {
                 containerColor = Color(0xFF242326)
             )
         ) {
-            Text(text = "Continuar",
+            Text(
+                text = "Continuar",
                 color = Color.White,
-                fontSize = 13.sp)
+                fontSize = 13.sp
+            )
         }
+    }
+}
+
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+fun EntradaScreenPreview() {
+    OrganizaeTheme {
+        EntradaScreen(
+            onContinuar = {}
+        )
     }
 }
