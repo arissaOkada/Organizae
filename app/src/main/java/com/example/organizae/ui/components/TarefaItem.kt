@@ -14,6 +14,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -58,7 +59,12 @@ fun TarefaItem(
                 checked = tarefa.concluida,
                 onCheckedChange = {
                     onAlternar(tarefa)
-                }
+                },
+                colors = CheckboxDefaults.colors(
+                    checkedColor = MaterialTheme.colorScheme.primary,
+                    uncheckedColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    checkmarkColor = MaterialTheme.colorScheme.onPrimary
+                )
             )
 
             Column(
@@ -67,7 +73,6 @@ fun TarefaItem(
             ) {
                 Text(
                     text = tarefa.nome,
-                    style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurface,
                     textDecoration = if (tarefa.concluida) {
                         TextDecoration.LineThrough
@@ -91,14 +96,15 @@ fun TarefaItem(
                     Text(
                         text = formatarData(tarefa.data),
                         modifier = Modifier.padding(start = 4.dp),
-                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
 
             IconButton(
-                onClick = { onRemover(tarefa) }
+                onClick = {
+                    onRemover(tarefa)
+                }
             ) {
                 Icon(
                     imageVector = Icons.Default.Delete,
@@ -110,7 +116,7 @@ fun TarefaItem(
     }
 }
 
-@Preview(showBackground = true, showSystemUi = true)
+@Preview(showBackground = true)
 @Composable
 fun TarefaItemPreview() {
     OrganizaeTheme {
@@ -129,3 +135,4 @@ fun TarefaItemPreview() {
         )
     }
 }
+

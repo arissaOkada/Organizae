@@ -1,10 +1,10 @@
+
 package com.example.organizae.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -13,6 +13,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.organizae.ui.theme.OrganizaeTheme
+import com.example.organizae.ui.theme.TextoSecundario
 
 @Composable
 fun EstadoVazio(
@@ -28,14 +29,13 @@ fun EstadoVazio(
     ) {
         Text(
             text = mensagem,
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = TextoSecundario,
             textAlign = TextAlign.Center
         )
     }
 }
 
-@Preview(showBackground = true, showSystemUi = true)
+@Preview(showBackground = true)
 @Composable
 fun EstadoVazioPreview() {
     OrganizaeTheme {
