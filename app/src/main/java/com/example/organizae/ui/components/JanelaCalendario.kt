@@ -1,4 +1,3 @@
-
 package com.example.organizae.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
@@ -20,8 +19,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.organizae.ui.theme.OrganizaeTheme
 
-// VERSÃO PROVISÓRIA (Etapa 1). A Pessoa B coloca o DatePicker de verdade na Etapa 2
-// Os parâmetros já são os do guia, então o AppNavigation não vai precisar mudar a chamada
+// Janela 2: calendário pra escolher, trocar ou remover a data de uma tarefa
+// Serve pra tarefa nova e pra tarefa existente; quem decide o que fazer com a data é o AppNavigation
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -93,5 +92,3 @@ fun JanelaCalendarioPreview() {
         )
     }
 }
-
-

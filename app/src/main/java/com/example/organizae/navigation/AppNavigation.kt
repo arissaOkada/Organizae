@@ -1,6 +1,9 @@
 package com.example.organizae.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -82,6 +85,9 @@ fun AppNavigation() {
             entry<Tarefas> { chave ->
                 // Chama a tela passando o id e os callbacks
                 TarefasScreen(
+                    // Entrega o ViewModel compartilhado, o MESMO das outras telas
+                    // (assim a data escolhida no calendário chega certinho na Tela 3)
+                    viewModel = viewModel,
                     // Lê o listaId de dentro da chave Tarefas
                     listaId = chave.listaId,
                     // Voltar: tira a Tela 3 da pilha, voltando pra Tela 2
@@ -117,20 +123,54 @@ fun AppNavigation() {
                     DialogProperties(usePlatformDefaultWidth = false)
                 )
             ) { chave ->
-                // Desenha o conteúdo da janela
-                JanelaCalendario(
-                    // (Etapa 4: aqui vai a data atual da tarefa, quando chave.tarefaId não for null)
-                    dataInicial = null,
-                    // "data ->" recebe a data escolhida (ou null)
-                    onConfirmar = { data ->
-                        // (Etapa 4: se chave.tarefaId for null, grava em dataNovaTarefa;
-                        //  se não for, chama viewModel.alterarData(chave.tarefaId, data))
-                        // Fecha a janela, voltando pra Tela 3
-                        backStack.removeLastOrNull()
-                    },
-                    // Cancelar só fecha
-                    onCancelar = { backStack.removeLastOrNull() }
-                )
+
+                // Guarda o id da tarefa numa variável, pra usar nos dois casos abaixo
+                // null = tarefa NOVA (veio do botão de data da Tela 3)
+                // um número = tarefa EXISTENTE (veio do toque na data de uma tarefa)
+                val tarefaId = chave.tarefaId
+
+                // Descobre qual data deve vir JÁ MARCADA quando o calendário abrir
+                val dataInicial: Long? = if (tarefaId == null) {
+                    // Tarefa nova: a data que já foi escolhida antes (se o usuário abrir o calendário de novo)
+                    // collectAsState lê o StateFlow do ViewModel como um estado do Compose
+                    val dataNova by viewModel.dataNovaTarefa.collectAsState()
+                    // Última linha do bloco = o valor que vai pra dataInicial
+                    dataNova
+                } else {
+                    // Tarefa existente: busca a tarefa no banco pelo id
+                    // remember(tarefaId) guarda o Flow, pra não criar uma busca nova a cada redesenho
+                    // collectAsState(initial = null) = enquanto o banco não responde, vale null
+                    val tarefa by remember(tarefaId) { viewModel.buscarTarefa(tarefaId) }
+                        .collectAsState(initial = null)
+                    // A data atual da tarefa ("?." porque a tarefa pode ainda não ter chegado)
+                    tarefa?.data
+                }
+
+                // key(dataInicial) = se a dataInicial mudar, o calendário é criado de novo
+                // Precisa disso porque o calendário só lê a dataInicial quando nasce,
+                // e a data da tarefa existente chega do banco um instantinho depois
+                key(dataInicial) {
+                    // Desenha o conteúdo da janela
+                    JanelaCalendario(
+                        // Data que já vem marcada ao abrir (ou null = nenhuma)
+                        dataInicial = dataInicial,
+                        // "data ->" recebe a data escolhida (ou null)
+                        onConfirmar = { data ->
+                            if (tarefaId == null) {
+                                // Tarefa nova: só guarda a data no ViewModel
+                                // (a Tela 3 usa ela quando o usuário tocar em adicionar)
+                                viewModel.definirDataNovaTarefa(data)
+                            } else {
+                                // Tarefa existente: troca a data dela direto no banco
+                                viewModel.alterarData(tarefaId, data)
+                            }
+                            // Fecha a janela, voltando pra Tela 3
+                            backStack.removeLastOrNull()
+                        },
+                        // Cancelar só fecha
+                        onCancelar = { backStack.removeLastOrNull() }
+                    )
+                }
             }
 
             // Janela 3 - de excliur lista

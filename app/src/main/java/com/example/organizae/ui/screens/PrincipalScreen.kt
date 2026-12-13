@@ -30,6 +30,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.organizae.ui.components.EstadoVazio
 import com.example.organizae.ui.components.ListaItem
 import com.example.organizae.viewmodel.TarefasViewModel
 
@@ -128,20 +129,9 @@ fun PrincipalScreen(
 
             // Se não tem nenhuma lista, mostra a mensagem de vazio; se tem, mostra as listas
             if (listas.isEmpty()) {
-                // ⚠ PROVISÓRIO: quando a Pessoa B terminar o EstadoVazio, trocar este Box inteiro por:
-                // EstadoVazio(mensagem = "Nenhuma lista ainda. Toque em + para criar.")
-
-                // Box ocupando o resto da tela, com o conteúdo no centro
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    // Mensagem de vazio, com a cor de texto mais apagada do tema
-                    Text(
-                        text = "Nenhuma lista ainda. Toque em + para criar.",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                // EstadoVazio = componente da Pessoa B que mostra a mensagem centralizada
+                // (ele mesmo já ocupa o resto da tela e centraliza o texto)
+                EstadoVazio(mensagem = "Nenhuma lista ainda. Toque em + para criar.")
             } else {
                 // LazyVerticalGrid = grade que rola e só desenha os quadrados que aparecem na tela
                 LazyVerticalGrid(
