@@ -13,6 +13,11 @@ interface TarefaDao {
     @Query("SELECT * FROM tarefas WHERE listaId = :listaId ORDER BY id")
     fun listarTarefasPorLista(listaId: Int): Flow<List<Tarefa>>
 
+    // Busca UMA tarefa pelo id, em fluxo (usada pelo calendário pra saber a data atual dela)
+    // "Tarefa?" com ? porque pode não achar (ex.: a tarefa foi excluída), aí vem null
+    @Query("SELECT * FROM tarefas WHERE id = :tarefaId")
+    fun buscarTarefa(tarefaId: Int): Flow<Tarefa?>
+
     // Insere uma nova tarefa no banco de dados
     @Insert
     suspend fun inserirTarefa(tarefa: Tarefa)

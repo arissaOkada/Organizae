@@ -97,13 +97,17 @@ class TarefasViewModel(application: Application) : AndroidViewModel(application)
 
     // Busca as tarefas de uma lista específica
     // StateFlow mantém as tarefas atualizadas para a interface
-        fun tarefasDaLista(listaId: Int): StateFlow<List<Tarefa>> =
-            repository.listarTarefasPorLista(listaId)
-                .stateIn(
-                    scope = viewModelScope,
-                    started = SharingStarted.WhileSubscribed(5000),
-                    initialValue = emptyList()
-                )
+    fun tarefasDaLista(listaId: Int): StateFlow<List<Tarefa>> =
+        repository.listarTarefasPorLista(listaId)
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000),
+                initialValue = emptyList()
+            )
+
+    // Busca uma tarefa pelo id, pro calendário abrir com a data atual dela já marcada
+    // Só repassa o Flow do repository; "?" porque a tarefa pode não existir
+    fun buscarTarefa(tarefaId: Int): Flow<Tarefa?> = repository.buscarTarefa(tarefaId)
 
     // Insere uma nova tarefa
     fun adicionarTarefa(listaId: Int, nome: String) {

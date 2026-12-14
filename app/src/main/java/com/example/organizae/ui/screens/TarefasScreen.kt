@@ -34,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.organizae.ui.components.EstadoVazio
@@ -66,6 +67,13 @@ fun TarefasScreen(
     // Observa a data escolhida para a nova tarefa.
     val dataSelecionada by viewModel.dataNovaTarefa.collectAsState()
 
+    // Busca a lista aberta no banco, pra mostrar o NOME dela no título
+    // remember(listaId) guarda o Flow, pra não criar uma busca nova a cada redesenho
+    // collectAsState(initial = null) = enquanto o banco não responde, vale null
+    val lista by remember(listaId) {
+        viewModel.buscarLista(listaId)
+    }.collectAsState(initial = null)
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -97,9 +105,14 @@ fun TarefasScreen(
             }
 
             Text(
-                text = "Tarefas",
+                // Nome da lista aberta; "?." porque a lista pode ainda não ter chegado do banco,
+                // e o "?: ''" (elvis) mostra um texto vazio nesse instantinho
+                text = lista?.nome ?: "",
                 style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
+                // Nome comprido fica numa linha só e termina com "..."
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
 

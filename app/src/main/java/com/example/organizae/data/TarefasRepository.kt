@@ -29,6 +29,9 @@ class TarefasRepository(private val listaDao: ListaDao,
     fun listarTarefasPorLista(listaId: Int): Flow<List<Tarefa>> =
         tarefaDao.listarTarefasPorLista(listaId)
 
+    // Uma tarefa pelo id, em fluxo. "?" porque pode não existir
+    fun buscarTarefa(tarefaId: Int): Flow<Tarefa?> = tarefaDao.buscarTarefa(tarefaId)
+
     // Insere uma nova tarefa
     suspend fun inserirTarefa(tarefa: Tarefa) =
         tarefaDao.inserirTarefa(tarefa)
